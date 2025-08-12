@@ -1,11 +1,11 @@
-on:  [ push ]
+on: [push]
 
 jobs:
   windows_test:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ windows-2019 ]
+        os: [windows-2019]
     name: bisweb-test
     steps:
     - name: Environment Setup
@@ -19,3 +19,8 @@ jobs:
         echo "----------------------------------------------------"
         pwd
       shell: bash
+    - name: Upload strace artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: strace-logs-${{ github.job }}-${{ matrix.flavor || 'lint' }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index || 0 }}
+        path: /home/runner/strace_logs/

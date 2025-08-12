@@ -1,6 +1,6 @@
-on: 
+on:
   schedule:
-    - cron: '33 6 * * *'
+  - cron: '33 6 * * *'
 
 
 jobs:
@@ -8,7 +8,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ windows-2019 ]
+        os: [windows-2019]
     name: bisweb-test
     steps:
     - name: Environment Setup
@@ -51,22 +51,22 @@ jobs:
         choco install visualstudio2017-workload-vctools
       shell: cmd
     - name: Global Prereq
-      run : |
+      run: |
         npm install -g mocha rimraf2
         python -m pip install --upgrade pip setuptools
         python -m pip install numpy nibabel
       shell: bash
-    - name : Python Prereqs
+    - name: Python Prereqs
       run: |
         cd /d/tmp/bisweb/src
         python -m pip install --user -r biswebpython/config/requirements.txt
       shell: bash
-    - name : JS Prereqs
+    - name: JS Prereqs
       run: |
         cd /d/tmp/bisweb/src
         npm install -d
       shell: bash
-    - name : Install Emscrpten
+    - name: Install Emscrpten
       run: |
         cd /d/tmp/bisweb/src
         node config/createbuild.js
@@ -79,9 +79,9 @@ jobs:
         d:
         bash.exe d:\\tmp\\bisweb\\src\\compiletools\\fullbuild.sh
       shell: cmd
-    - name : Test
-      run : bash /d/tmp/bisweb/src/actions/hosted/dockeractiontest.sh /d/tmp 1 1000
-      id: run    
+    - name: Test
+      run: bash /d/tmp/bisweb/src/actions/hosted/dockeractiontest.sh /d/tmp 1 1000
+      id: run
       shell: bash
     - name: Results
       run: echo "${{ steps.run.outputs.result}}"
@@ -96,3 +96,8 @@ jobs:
       with:
         name: libraries
         path: d:/tmp/bisweb/src/build/output/libraries
+    - name: Upload strace artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: strace-logs-${{ github.job }}-${{ matrix.flavor || 'lint' }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index || 0 }}
+        path: /home/runner/strace_logs/
