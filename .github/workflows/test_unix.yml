@@ -1,6 +1,6 @@
-on: 
+on:
   schedule:
-    - cron: '33 5 * * *'
+  - cron: '33 5 * * *'
 
 
 jobs:
@@ -8,7 +8,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ macos-latest, ubuntu-18.04]
+        os: [macos-latest, ubuntu-18.04]
     name: bisweb-test
     steps:
     - name: Global Prereqs
@@ -32,16 +32,16 @@ jobs:
         git clone https://github.com/bioimagesuiteweb/gplcppcode gpl
         cd gpl
         git pull
-    - name : Python Prereqs
+    - name: Python Prereqs
       run: |
         cd /tmp/bisweb/src
         python3 -m pip install --user -r biswebpython/config/requirements.txt
-    - name : JS Prereqs
+    - name: JS Prereqs
       run: |
         cd /tmp/bisweb/src
         npm install -d
         node config/createbuild.js
-    - name : Build
+    - name: Build
       run: |
         cd /tmp/bisweb/src/build
         echo "Copying files"
@@ -52,9 +52,9 @@ jobs:
         echo "-------------------------------------------------"
         bash /tmp/bisweb/src/compiletools/fullbuild.sh
         cd /tmp/bisweb/src
-    - name : Test
-      run : bash /tmp/bisweb/src/actions/hosted/dockeractiontest.sh /tmp 1 1000
-      id: run    
+    - name: Test
+      run: bash /tmp/bisweb/src/actions/hosted/dockeractiontest.sh /tmp 1 1000
+      id: run
     - name: Results
       run: echo "${{ steps.run.outputs.result}}"
     - name: Store Results
@@ -67,3 +67,8 @@ jobs:
       with:
         name: libraries
         path: /tmp/bisweb/src/build/output/libraries
+    - name: Upload strace artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: strace-logs-${{ github.job }}-${{ matrix.flavor || 'lint' }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index || 0 }}
+        path: /home/runner/strace_logs/

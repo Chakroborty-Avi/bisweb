@@ -1,6 +1,6 @@
-on: 
-    schedule:
-      - cron: '13 6 * * *'
+on:
+  schedule:
+  - cron: '13 6 * * *'
 
 jobs:
   docker_test:
@@ -8,7 +8,7 @@ jobs:
     name: Docker test for bisweb
     steps:
     - name: Run
-      id: run      
+      id: run
       uses: bioimagesuiteweb/bisweb/actions/docker@devel
       env:
         BIS_FIRST_TEST: 1
@@ -16,3 +16,8 @@ jobs:
     - name: Results
       run: echo "${{ steps.run.outputs.result}}"
 
+    - name: Upload strace artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: strace-logs-${{ github.job }}-${{ matrix.flavor || 'lint' }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index || 0 }}
+        path: /home/runner/strace_logs/
